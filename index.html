@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl" class="dark">
 <head>
-     <link rel="manifest" href="./manifest.json">
+  <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#090d16">
   <script>
     if ('serviceWorker' in navigator) {
@@ -10,1190 +10,309 @@
       });
     }
   </script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>FC 27 Career Hub — Companion App</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        fcbg: '#090d16',
-                        fccard: '#111827',
-                        fccardhover: '#1a2333',
-                        fcborder: '#1f2937',
-                        fcneon: '#00ff88',
-                        fccyan: '#00e5ff',
-                        fcgold: '#fbbf24',
-                        fcpurple: '#a855f7'
-                    }
-                }
-            }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FC 27 Career Hub — Companion App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: { fcbg: '#090d16', fccard: '#111827', fcaccent: '#10b981', fccyan: '#06b6d4' }
         }
-    </script>
-    <style>
-        body {
-            background-color: #090d16;
-            color: #f3f4f6;
-            font-family: 'Inter', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #090d16;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1f2937;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #00ff88;
-        }
-        /* Football Pitch Pattern */
-        .football-pitch {
-            background: linear-gradient(180deg, #0d3b26 0%, #0f462d 50%, #0d3b26 100%);
-            background-image: 
-                repeating-linear-gradient(
-                    0deg,
-                    rgba(255, 255, 255, 0.03),
-                    rgba(255, 255, 255, 0.03) 40px,
-                    transparent 40px,
-                    transparent 80px
-                ),
-                linear-gradient(180deg, #0c3522 0%, #114c31 50%, #0c3522 100%);
-            box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.5);
-        }
-        .pitch-slot {
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .pitch-slot:hover {
-            transform: scale(1.08);
-            z-index: 20;
-        }
-        .neon-glow {
-            box-shadow: 0 0 18px rgba(0, 255, 136, 0.22);
-        }
-        .cyan-glow {
-            box-shadow: 0 0 18px rgba(0, 229, 255, 0.2);
-        }
-        /* Toast Animation */
-        @keyframes slideUp {
-            from { transform: translateY(100%); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-        .toast-anim {
-            animation: slideUp 0.25s ease-out forwards;
-        }
-    </style>
+      }
+    };
+  </script>
+  <style>
+    body { background: #090d16; color: #f3f4f6; -webkit-tap-highlight-color: transparent; }
+    .pitch-bg {
+      background: linear-gradient(180deg, #064e3b 0%, #047857 50%, #064e3b 100%);
+      position: relative;
+      border: 2px solid rgba(255,255,255,0.25);
+    }
+    .pitch-line { position: absolute; border: 1.5px solid rgba(255,255,255,0.3); pointer-events: none; }
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+<body class="pb-24 min-h-screen">
 
-    <!-- DESKTOP SIDEBAR -->
-    <aside class="hidden md:flex md:flex-col md:w-64 bg-fccard border-r border-fcborder shrink-0 sticky top-0 h-screen z-40">
-        <!-- Brand -->
-        <div class="p-6 border-b border-fcborder flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-fcneon to-fccyan flex items-center justify-center text-gray-950 font-black text-xl neon-glow">
-                27
-            </div>
-            <div>
-                <h1 class="font-extrabold text-lg tracking-tight leading-none">FC 27 <span class="text-fcneon">HUB</span></h1>
-                <p class="text-xs text-gray-400 mt-1">Career Mode Companion</p>
-            </div>
-        </div>
-
-        <!-- Navigation Links -->
-        <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
-            <button onclick="switchTab('database')" id="nav-desk-database" class="nav-btn-desk w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition-all bg-fcneon/15 text-fcneon border border-fcneon/30">
-                <i class="fa-solid fa-database w-5 text-center"></i>
-                Baza Piłkarzy
-            </button>
-            <button onclick="switchTab('squad')" id="nav-desk-squad" class="nav-btn-desk w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm text-gray-400 hover:bg-fccardhover hover:text-white transition-all border border-transparent">
-                <i class="fa-solid fa-chess-board w-5 text-center"></i>
-                Planer Składu
-            </button>
-            <button onclick="switchTab('trophies')" id="nav-desk-trophies" class="nav-btn-desk w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm text-gray-400 hover:bg-fccardhover hover:text-white transition-all border border-transparent">
-                <i class="fa-solid fa-trophy w-5 text-center"></i>
-                Historia i Trofea
-            </button>
-            <button onclick="switchTab('tools')" id="nav-desk-tools" class="nav-btn-desk w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm text-gray-400 hover:bg-fccardhover hover:text-white transition-all border border-transparent">
-                <i class="fa-solid fa-screwdriver-wrench w-5 text-center"></i>
-                Kalkulator i Notatki
-            </button>
-        </nav>
-
-        <!-- Active Club Mini Card -->
-        <div class="p-4 border-t border-fcborder bg-gray-900/50">
-            <div class="flex items-center justify-between text-xs text-gray-400 mb-1">
-                <span>Budżet Transferowy</span>
-                <span class="text-fcneon font-bold" id="sidebar-budget">120.0M €</span>
-            </div>
-            <div class="flex items-center justify-between text-xs text-gray-400">
-                <span>Shortlista</span>
-                <span class="text-fccyan font-bold" id="sidebar-shortlist-count">0 graczy</span>
-            </div>
-            <div class="mt-3 pt-3 border-t border-fcborder/60 flex items-center justify-between">
-                <span class="text-[11px] text-gray-500">Auto-zapis aktywny</span>
-                <span class="w-2 h-2 rounded-full bg-fcneon animate-pulse"></span>
-            </div>
-        </div>
-    </aside>
-
-    <!-- MOBILE HEADER -->
-    <header class="md:hidden sticky top-0 z-40 bg-fccard/95 backdrop-blur border-b border-fcborder px-4 py-3 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-fcneon to-fccyan flex items-center justify-center text-gray-950 font-black text-base">
-                27
-            </div>
-            <h1 class="font-extrabold text-base tracking-tight">FC 27 <span class="text-fcneon">HUB</span></h1>
-        </div>
-        <div class="flex items-center gap-2">
-            <span class="text-xs bg-gray-900 border border-fcborder px-2.5 py-1 rounded-lg text-fcneon font-bold" id="mobile-budget">120.0M €</span>
-        </div>
-    </header>
-
-    <!-- MAIN CONTENT AREA -->
-    <main class="flex-1 p-4 md:p-8 pb-24 md:pb-8 max-w-7xl mx-auto w-full">
-
-        <!-- ============================================== -->
-        <!-- TAB 1: BAZA PIŁKARZY                           -->
-        <!-- ============================================== -->
-        <section id="tab-database" class="space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-2xl font-extrabold tracking-tight flex items-center gap-2">
-                        <i class="fa-solid fa-database text-fcneon"></i> Baza Piłkarzy
-                    </h2>
-                    <p class="text-sm text-gray-400">Przeszukuj zawodników FC 27, sprawdzaj potencjał i skany twarzy.</p>
-                </div>
-                <button onclick="openAddPlayerModal()" class="bg-fcneon hover:bg-emerald-400 text-gray-950 font-bold px-4 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition neon-glow shrink-0">
-                    <i class="fa-solid fa-plus"></i> Dodaj własnego piłkarza
-                </button>
-            </div>
-
-            <!-- Filters Card -->
-            <div class="bg-fccard border border-fcborder rounded-2xl p-4 md:p-5 space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <!-- Search -->
-                    <div class="relative sm:col-span-2">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
-                        <input id="filter-search" oninput="renderDatabase()" type="text" placeholder="Szukaj po nazwisku, klubie lub narodowości..." class="w-full bg-gray-900 border border-fcborder rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-fcneon transition">
-                    </div>
-                    <!-- Nationality -->
-                    <div>
-                        <select id="filter-nationality" onchange="renderDatabase()" class="w-full bg-gray-900 border border-fcborder rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-fcneon transition">
-                            <option value="">Wszystkie narodowości</option>
-                        </select>
-                    </div>
-                    <!-- Club -->
-                    <div>
-                        <select id="filter-club" onchange="renderDatabase()" class="w-full bg-gray-900 border border-fcborder rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-fcneon transition">
-                            <option value="">Wszystkie kluby</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3 items-center pt-2 border-t border-fcborder/60">
-                    <!-- Position -->
-                    <div>
-                        <label class="block text-[11px] text-gray-400 mb-1">Pozycja</label>
-                        <select id="filter-position" onchange="renderDatabase()" class="w-full bg-gray-900 border border-fcborder rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-fcneon">
-                            <option value="">Wszystkie</option>
-                            <option value="BR">BR</option>
-                            <option value="PO">PO</option>
-                            <option value="ŚO">ŚO</option>
-                            <option value="LO">LO</option>
-                            <option value="ŚPD">ŚPD</option>
-                            <option value="ŚP">ŚP</option>
-                            <option value="ŚPO">ŚPO</option>
-                            <option value="PS">PS</option>
-                            <option value="LS">LS</option>
-                            <option value="N">N</option>
-                        </select>
-                    </div>
-                    <!-- Min OVR -->
-                    <div>
-                        <label class="block text-[11px] text-gray-400 mb-1">Min OVR: <span id="lbl-min-ovr" class="text-fcneon font-bold">60</span></label>
-                        <input id="filter-min-ovr" oninput="document.getElementById('lbl-min-ovr').innerText=this.value; renderDatabase()" type="range" min="60" max="92" value="60" class="w-full accent-fcneon">
-                    </div>
-                    <!-- Min POT -->
-                    <div>
-                        <label class="block text-[11px] text-gray-400 mb-1">Min POT: <span id="lbl-min-pot" class="text-fccyan font-bold">70</span></label>
-                        <input id="filter-min-pot" oninput="document.getElementById('lbl-min-pot').innerText=this.value; renderDatabase()" type="range" min="70" max="96" value="70" class="w-full accent-fccyan">
-                    </div>
-                    <!-- Real Face Toggle -->
-                    <div class="col-span-2 lg:col-span-2 flex items-center justify-between bg-gray-900/70 border border-fcborder rounded-xl px-3 py-2">
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-face-smile text-fcneon"></i>
-                            <span class="text-xs font-medium">Tylko Real Face (Skan)</span>
-                        </div>
-                        <label class="relative inline-flex items-center cursor-pointer">
-                            <input type="checkbox" id="filter-realface" onchange="renderDatabase()" class="sr-only peer">
-                            <div class="w-9 h-5 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-fcneon"></div>
-                        </label>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Results Count -->
-            <div class="flex items-center justify-between text-xs text-gray-400 px-1">
-                <span>Znaleziono: <strong id="db-count" class="text-white">0</strong> piłkarzy</span>
-                <button onclick="resetFilters()" class="text-fccyan hover:underline">Wyczyść filtry</button>
-            </div>
-
-            <!-- Players Grid -->
-            <div id="players-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <!-- Populated by JS -->
-            </div>
-        </section>
-
-        <!-- ============================================== -->
-        <!-- TAB 2: PLANER SKŁADU I TRANSFERÓW              -->
-        <!-- ============================================== -->
-        <section id="tab-squad" class="hidden space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-2xl font-extrabold tracking-tight flex items-center gap-2">
-                        <i class="fa-solid fa-chess-board text-fccyan"></i> Planer Składu i Transferów
-                    </h2>
-                    <p class="text-sm text-gray-400">Kliknij pozycję na boisku, aby przypisać zawodnika z bazy lub shortlista.</p>
-                </div>
-                <div class="flex items-center gap-3">
-                    <select id="formation-select" onchange="changeFormation(this.value)" class="bg-fccard border border-fcborder rounded-xl px-4 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-fccyan">
-                        <option value="4-3-3">Formacja: 4-3-3 (Atak)</option>
-                        <option value="4-2-3-1">Formacja: 4-2-3-1 (Wąska)</option>
-                        <option value="4-4-2">Formacja: 4-4-2 (Klasyczna)</option>
-                        <option value="3-5-2">Formacja: 3-5-2</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Budget Bar -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-fccard border border-fcborder rounded-2xl p-4 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-gray-400">Budżet Transferowy</p>
-                        <div class="flex items-center gap-2 mt-1">
-                            <span class="text-xl font-black text-fcneon" id="budget-transfer-display">120.0M €</span>
-                            <button onclick="editBudget()" class="text-xs text-gray-400 hover:text-white"><i class="fa-solid fa-pen"></i></button>
-                        </div>
-                    </div>
-                    <div class="w-10 h-10 rounded-xl bg-fcneon/10 text-fcneon flex items-center justify-center text-lg">
-                        <i class="fa-solid fa-sack-dollar"></i>
-                    </div>
-                </div>
-                <div class="bg-fccard border border-fcborder rounded-2xl p-4 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-gray-400">Budżet Płacowy (tyg.)</p>
-                        <p class="text-xl font-black text-fccyan mt-1" id="budget-wage-display">850K €</p>
-                    </div>
-                    <div class="w-10 h-10 rounded-xl bg-fccyan/10 text-fccyan flex items-center justify-center text-lg">
-                        <i class="fa-solid fa-money-bill-wave"></i>
-                    </div>
-                </div>
-                <div class="bg-fccard border border-fcborder rounded-2xl p-4 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-gray-400">Średni OVR Składu</p>
-                        <p class="text-xl font-black text-fcgold mt-1" id="squad-avg-ovr">—</p>
-                    </div>
-                    <div class="w-10 h-10 rounded-xl bg-fcgold/10 text-fcgold flex items-center justify-center text-lg">
-                        <i class="fa-solid fa-chart-line"></i>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Main Squad Layout -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- Interactive Pitch -->
-                <div class="lg:col-span-7">
-                    <div class="football-pitch relative w-full aspect-[4/5] sm:aspect-[4/4.3] rounded-2xl border-2 border-emerald-500/30 overflow-hidden shadow-2xl">
-                        <!-- Pitch Markings -->
-                        <div class="absolute inset-4 border-2 border-white/20 rounded-sm pointer-events-none"></div>
-                        <div class="absolute top-1/2 left-4 right-4 h-0.5 bg-white/20 -translate-y-1/2 pointer-events-none"></div>
-                        <div class="absolute top-1/2 left-1/2 w-24 h-24 sm:w-32 sm:h-32 border-2 border-white/20 rounded-full -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
-                        <!-- Penalty Boxes -->
-                        <div class="absolute top-4 left-1/2 w-1/2 h-1/6 border-2 border-t-0 border-white/20 -translate-x-1/2 pointer-events-none"></div>
-                        <div class="absolute bottom-4 left-1/2 w-1/2 h-1/6 border-2 border-b-0 border-white/20 -translate-x-1/2 pointer-events-none"></div>
-
-                        <!-- Player Slots Container -->
-                        <div id="pitch-slots" class="relative w-full h-full">
-                            <!-- Populated by JS -->
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Transfer Shortlist Panel -->
-                <div class="lg:col-span-5 flex flex-col gap-4">
-                    <div class="bg-fccard border border-fcborder rounded-2xl p-4 flex-1 flex flex-col">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="font-bold text-base flex items-center gap-2">
-                                <i class="fa-solid fa-star text-fcgold"></i> Shortlista Transferowa
-                            </h3>
-                            <span class="text-xs bg-gray-900 border border-fcborder px-2.5 py-1 rounded-lg text-gray-300" id="shortlist-total-cost">Suma: 0.0M €</span>
-                        </div>
-
-                        <div id="shortlist-container" class="space-y-3 overflow-y-auto max-h-[460px] pr-1">
-                            <!-- Populated by JS -->
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============================================== -->
-        <!-- TAB 3: HISTORIA I TROFEA                       -->
-        <!-- ============================================== -->
-        <section id="tab-trophies" class="hidden space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-2xl font-extrabold tracking-tight flex items-center gap-2">
-                        <i class="fa-solid fa-trophy text-fcgold"></i> Historia Kariery i Trofea
-                    </h2>
-                    <p class="text-sm text-gray-400">Zapisuj zdobyte puchary, Złote Piłki oraz podsumowania sezonów.</p>
-                </div>
-                <div class="bg-fcgold/10 border border-fcgold/30 rounded-xl px-4 py-2 flex items-center gap-3">
-                    <i class="fa-solid fa-crown text-fcgold text-xl"></i>
-                    <div>
-                        <p class="text-[11px] text-fcgold/80 uppercase font-bold tracking-wider">Łącznie Trofeów</p>
-                        <p class="text-2xl font-black text-fcgold leading-none" id="total-trophies-count">0</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Add Trophy Form -->
-            <div class="bg-fccard border border-fcborder rounded-2xl p-5">
-                <h3 class="font-bold text-sm uppercase tracking-wider text-gray-300 mb-4 flex items-center gap-2">
-                    <i class="fa-solid fa-plus-circle text-fcneon"></i> Dodaj nowe trofeum / osiągnięcie
-                </h3>
-                <form onsubmit="addTrophy(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                    <input id="trophy-season" type="text" placeholder="Sezon (np. 2026/27)" required class="bg-gray-900 border border-fcborder rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-fcgold">
-                    <input id="trophy-club" type="text" placeholder="Klub (np. FC Barcelona)" required class="bg-gray-900 border border-fcborder rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-fcgold">
-                    <select id="trophy-name" class="bg-gray-900 border border-fcborder rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-fcgold">
-                        <option value="Liga Mistrzów">🏆 Liga Mistrzów UEFA</option>
-                        <option value="Liga Europy">🥈 Liga Europy UEFA</option>
-                        <option value="La Liga">🇪🇸 La Liga</option>
-                        <option value="Premier League">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</option>
-                        <option value="Ligue 1">🇫🇷 Ligue 1</option>
-                        <option value="Bundesliga">🇩🇪 Bundesliga</option>
-                        <option value="Serie A">🇮🇹 Serie A</option>
-                        <option value="Puchar Krajowy">🏅 Puchar Krajowy</option>
-                        <option value="Złota Piłka">🌟 Złota Piłka (Zawodnik)</option>
-                        <option value="Menedżer Roku">👔 Menedżer Roku</option>
-                    </select>
-                    <input id="trophy-note" type="text" placeholder="Krótka notatka / MVP" class="bg-gray-900 border border-fcborder rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-fcgold">
-                    <button type="submit" class="bg-fcgold hover:bg-amber-400 text-gray-950 font-bold rounded-xl px-4 py-2.5 text-sm transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-plus"></i> Zapisz
-                    </button>
-                </form>
-            </div>
-
-            <!-- Trophy Cabinet Grid -->
-            <div id="trophy-cabinet" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <!-- Populated by JS -->
-            </div>
-
-            <!-- Season History Summary -->
-            <div class="bg-fccard border border-fcborder rounded-2xl p-5 space-y-4">
-                <div class="flex items-center justify-between">
-                    <h3 class="font-bold text-base flex items-center gap-2">
-                        <i class="fa-solid fa-clock-rotate-left text-fccyan"></i> Podsumowania Sezonów
-                    </h3>
-                </div>
-                <form onsubmit="addSeasonLog(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                    <input id="season-year" type="text" placeholder="Sezon (np. 2026/27)" required class="bg-gray-900 border border-fcborder rounded-xl px-3 py-2 text-sm text-white">
-                    <input id="season-club" type="text" placeholder="Klub" required class="bg-gray-900 border border-fcborder rounded-xl px-3 py-2 text-sm text-white">
-                    <input id="season-pos" type="text" placeholder="Miejsce w lidze (np. 1.)" required class="bg-gray-900 border border-fcborder rounded-xl px-3 py-2 text-sm text-white">
-                    <input id="season-scorer" type="text" placeholder="Król strzelców (np. Yamal - 28 goli)" class="bg-gray-900 border border-fcborder rounded-xl px-3 py-2 text-sm text-white">
-                    <button type="submit" class="bg-fccyan hover:bg-cyan-300 text-gray-950 font-bold rounded-xl px-4 py-2 text-sm transition">
-                        Dodaj sezon
-                    </button>
-                </form>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm">
-                        <thead>
-                            <tr class="text-xs text-gray-400 border-b border-fcborder">
-                                <th class="pb-3 font-semibold">Sezon</th>
-                                <th class="pb-3 font-semibold">Klub</th>
-                                <th class="pb-3 font-semibold">Pozycja</th>
-                                <th class="pb-3 font-semibold">Najlepszy strzelec</th>
-                                <th class="pb-3 text-right font-semibold">Akcja</th>
-                            </tr>
-                        </thead>
-                        <tbody id="season-history-body" class="divide-y divide-fcborder/60">
-                            <!-- Populated by JS -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============================================== -->
-        <!-- TAB 4: KALKULATOR I NOTATKI                    -->
-        <!-- ============================================== -->
-        <section id="tab-tools" class="hidden space-y-6">
-            <div>
-                <h2 class="text-2xl font-extrabold tracking-tight flex items-center gap-2">
-                    <i class="fa-solid fa-screwdriver-wrench text-fcpurple"></i> Kalkulator, Kontrakty i Dane
-                </h2>
-                <p class="text-sm text-gray-400">Śledź wygasające kontrakty, sprawdzaj potencjał dynamiczny i zarządzaj zapisem kariery.</p>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Expiring Contracts Tracker -->
-                <div class="bg-fccard border border-fcborder rounded-2xl p-5 space-y-4">
-                    <h3 class="font-bold text-base flex items-center gap-2">
-                        <i class="fa-solid fa-file-signature text-fcneon"></i> Wygasające kontrakty (Free Agents)
-                    </h3>
-                    <form onsubmit="addContractNote(event)" class="flex flex-col sm:flex-row gap-2">
-                        <input id="contract-player" type="text" placeholder="Piłkarz (np. K. Mbappé)" required class="flex-1 bg-gray-900 border border-fcborder rounded-xl px-3 py-2 text-sm text-white">
-                        <input id="contract-year" type="text" placeholder="Rok (np. 2027)" required class="w-full sm:w-28 bg-gray-900 border border-fcborder rounded-xl px-3 py-2 text-sm text-white">
-                        <button type="submit" class="bg-fcneon text-gray-950 font-bold px-4 py-2 rounded-xl text-sm hover:bg-emerald-400 transition">Dodaj</button>
-                    </form>
-                    <ul id="contract-list" class="space-y-2 max-h-64 overflow-y-auto">
-                        <!-- Populated by JS -->
-                    </ul>
-                </div>
-
-                <!-- Dynamic Potential Calculator -->
-                <div class="bg-fccard border border-fcborder rounded-2xl p-5 space-y-4">
-                    <h3 class="font-bold text-base flex items-center gap-2">
-                        <i class="fa-solid fa-calculator text-fccyan"></i> Kalkulator Wzrostu (Dynamic Potential)
-                    </h3>
-                    <p class="text-xs text-gray-400">Oszacuj ile sezonów zajmie młodemu zawodnikowi osiągnięcie potencjału.</p>
-                    <div class="grid grid-cols-3 gap-3">
-                        <div>
-                            <label class="text-[11px] text-gray-400">Obecny OVR</label>
-                            <input id="calc-ovr" type="number" value="76" class="w-full mt-1 bg-gray-900 border border-fcborder rounded-xl px-3 py-2 text-sm text-white">
-                        </div>
-                        <div>
-                            <label class="text-[11px] text-gray-400">Potencjał (POT)</label>
-                            <input id="calc-pot" type="number" value="89" class="w-full mt-1 bg-gray-900 border border-fcborder rounded-xl px-3 py-2 text-sm text-white">
-                        </div>
-                        <div>
-                            <label class="text-[11px] text-gray-400">Forma</label>
-                            <select id="calc-form" class="w-full mt-1 bg-gray-900 border border-fcborder rounded-xl px-2 py-2 text-sm text-white">
-                                <option value="4.5">Doskonała</option>
-                                <option value="3.2" selected>Dobra</option>
-                                <option value="2.0">Średnia</option>
-                            </select>
-                        </div>
-                    </div>
-                    <button onclick="calculateGrowth()" class="w-full bg-fccyan hover:bg-cyan-300 text-gray-950 font-bold py-2.5 rounded-xl text-sm transition">
-                        Oblicz prognozę wzrostu
-                    </button>
-                    <div id="calc-result" class="bg-gray-900/70 border border-fcborder rounded-xl p-3 text-sm text-center text-gray-300">
-                        Wprowadź wartości i kliknij przycisk.
-                    </div>
-                </div>
-            </div>
-
-            <!-- Save / Export / Reset Data -->
-            <div class="bg-fccard border border-fcborder rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div>
-                    <h3 class="font-bold text-base">Zarządzanie zapisem kariery</h3>
-                    <p class="text-xs text-gray-400 mt-1">Wszystkie dane zapisują się automatycznie w pamięci przeglądarki (localStorage).</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-3">
-                    <button onclick="exportData()" class="bg-gray-800 hover:bg-gray-700 border border-fcborder text-white font-semibold px-4 py-2 rounded-xl text-sm flex items-center gap-2 transition">
-                        <i class="fa-solid fa-download text-fcneon"></i> Eksportuj JSON
-                    </button>
-                    <button onclick="resetAllData()" class="bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 font-semibold px-4 py-2 rounded-xl text-sm flex items-center gap-2 transition">
-                        <i class="fa-solid fa-trash"></i> Resetuj karierę
-                    </button>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- MOBILE BOTTOM NAVIGATION -->
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-fccard/95 backdrop-blur border-t border-fcborder flex items-center justify-around py-2 px-1 z-50">
-        <button onclick="switchTab('database')" id="nav-mob-database" class="nav-btn-mob flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-fcneon">
-            <i class="fa-solid fa-database text-lg"></i>
-            <span class="text-[10px] font-bold">Baza</span>
-        </button>
-        <button onclick="switchTab('squad')" id="nav-mob-squad" class="nav-btn-mob flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-gray-400">
-            <i class="fa-solid fa-chess-board text-lg"></i>
-            <span class="text-[10px] font-bold">Skład</span>
-        </button>
-        <button onclick="switchTab('trophies')" id="nav-mob-trophies" class="nav-btn-mob flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-gray-400">
-            <i class="fa-solid fa-trophy text-lg"></i>
-            <span class="text-[10px] font-bold">Trofea</span>
-        </button>
-        <button onclick="switchTab('tools')" id="nav-mob-tools" class="nav-btn-mob flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-gray-400">
-            <i class="fa-solid fa-screwdriver-wrench text-lg"></i>
-            <span class="text-[10px] font-bold">Narzędzia</span>
-        </button>
-    </nav>
-
-    <!-- MODAL: ADD CUSTOM PLAYER -->
-    <div id="modal-add-player" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-fccard border border-fcborder rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-extrabold flex items-center gap-2"><i class="fa-solid fa-user-plus text-fcneon"></i> Dodaj piłkarza</h3>
-                <button onclick="closeAddPlayerModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
-            </div>
-            <form onsubmit="saveCustomPlayer(event)" class="space-y-3">
-                <input id="new-name" type="text" placeholder="Imię i nazwisko (np. Jan Kowalski)" required class="w-full bg-gray-900 border border-fcborder rounded-xl px-3 py-2 text-sm text-white">
-                <div class="grid grid-cols-2 gap-3">
-                    <input id="new-club" type="text" placeholder="Klub" required class="bg-gray-900 border border-fcborder rounded-xl px-3 py-2 text-sm text-white">
-                    <input id="new-nat" type="text" placeholder="Kraj (np. Polska)" required class="bg-gray-900 border border-fcborder rounded-xl px-3 py-2 text-sm text-white">
-                </div>
-                <div class="grid grid-cols-3 gap-3">
-                    <select id="new-pos" class="bg-gray-900 border border-fcborder rounded-xl px-2 py-2 text-sm text-white">
-                        <option value="BR">BR</option>
-                        <option value="PO">PO</option>
-                        <option value="ŚO">ŚO</option>
-                        <option value="LO">LO</option>
-                        <option value="ŚPD">ŚPD</option>
-                        <option value="ŚP">ŚP</option>
-                        <option value="ŚPO">ŚPO</option>
-                        <option value="PS">PS</option>
-                        <option value="LS">LS</option>
-                        <option value="N" selected>N</option>
-                    </select>
-                    <input id="new-ovr" type="number" min="40" max="99" placeholder="OVR" required class="bg-gray-900 border border-fcborder rounded-xl px-3 py-2 text-sm text-white">
-                    <input id="new-pot" type="number" min="40" max="99" placeholder="POT" required class="bg-gray-900 border border-fcborder rounded-xl px-3 py-2 text-sm text-white">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <input id="new-age" type="number" min="15" max="45" placeholder="Wiek" required class="bg-gray-900 border border-fcborder rounded-xl px-3 py-2 text-sm text-white">
-                    <input id="new-value" type="number" step="0.1" placeholder="Wartość (mln €)" required class="bg-gray-900 border border-fcborder rounded-xl px-3 py-2 text-sm text-white">
-                </div>
-                <label class="flex items-center gap-2 text-xs text-gray-300 pt-1">
-                    <input id="new-realface" type="checkbox" class="accent-fcneon"> Posiada skan twarzy (Real Face)
-                </label>
-                <div class="flex gap-2 pt-2">
-                    <button type="button" onclick="closeAddPlayerModal()" class="flex-1 bg-gray-800 hover:bg-gray-700 text-white py-2.5 rounded-xl text-sm font-semibold">Anuluj</button>
-                    <button type="submit" class="flex-1 bg-fcneon hover:bg-emerald-400 text-gray-950 py-2.5 rounded-xl text-sm font-bold">Dodaj do bazy</button>
-                </div>
-            </form>
-        </div>
+  <!-- TOP BAR -->
+  <header class="sticky top-0 z-40 bg-fcbg/95 backdrop-blur border-b border-gray-800 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center font-extrabold text-sm text-white shadow">27</div>
+      <span class="font-bold tracking-tight text-base">FC 27 HUB</span>
     </div>
+    <button onclick="editBudget()" class="px-3 py-1 rounded-full bg-emerald-950 border border-emerald-700/60 text-emerald-400 text-xs font-bold">
+      <span id="topBudget">120.0M €</span>
+    </button>
+  </header>
 
-    <!-- MODAL: ASSIGN PLAYER TO PITCH SLOT -->
-    <div id="modal-assign-slot" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-fccard border border-fcborder rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold">Wybierz gracza na pozycję <span id="assign-pos-label" class="text-fcneon"></span></h3>
-                <button onclick="document.getElementById('modal-assign-slot').classList.add('hidden')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
-            </div>
-            <input id="assign-search" oninput="renderAssignList()" type="text" placeholder="Szukaj zawodnika..." class="w-full bg-gray-900 border border-fcborder rounded-xl px-3 py-2 text-sm text-white">
-            <div id="assign-list" class="overflow-y-auto space-y-2 flex-1 pr-1">
-                <!-- Populated by JS -->
-            </div>
+  <main class="max-w-4xl mx-auto p-4 space-y-5">
+
+    <!-- TAB: BAZA PIŁKARZY -->
+    <section id="tab-players" class="tab-section space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl font-extrabold flex items-center gap-2"><i class="fa-solid fa-database text-emerald-400"></i> Baza Piłkarzy</h1>
+          <p class="text-xs text-gray-400">Łącznie w bazie: <span id="playerCount" class="text-emerald-400 font-bold">0</span> zawodników. Możesz zaimportować pełny plik CSV.</p>
         </div>
+        <div class="flex gap-2">
+          <button onclick="openAddPlayerModal()" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-xl transition">
+            + Dodaj piłkarza
+          </button>
+          <label class="flex-1 sm:flex-none bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer text-center transition">
+            <i class="fa-solid fa-file-csv mr-1"></i> Import CSV
+            <input type="file" id="csvImportInput" accept=".csv" class="hidden" onchange="importCSV(event)">
+          </label>
+        </div>
+      </div>
+
+      <!-- Filtry -->
+      <div class="bg-fccard border border-gray-800 rounded-2xl p-3.5 space-y-3">
+        <input id="searchInput" oninput="renderPlayers()" type="text" placeholder="Szukaj po nazwisku, klubie lub narodowości..." class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <select id="filterNat" onchange="renderPlayers()" class="bg-gray-900 border border-gray-700 rounded-xl px-2.5 py-2 text-xs">
+            <option value="">Wszystkie narodowości</option>
+          </select>
+          <select id="filterClub" onchange="renderPlayers()" class="bg-gray-900 border border-gray-700 rounded-xl px-2.5 py-2 text-xs">
+            <option value="">Wszystkie kluby</option>
+          </select>
+          <select id="filterPos" onchange="renderPlayers()" class="bg-gray-900 border border-gray-700 rounded-xl px-2.5 py-2 text-xs">
+            <option value="">Pozycja (Wszystkie)</option>
+            <option value="BR">BR / GK</option>
+            <option value="ŚO">ŚO / CB</option>
+            <option value="LO">LO / LB</option>
+            <option value="PO">PO / RB</option>
+            <option value="ŚPD">ŚPD / CDM</option>
+            <option value="ŚP">ŚP / CM</option>
+            <option value="ŚPO">ŚPO / CAM</option>
+            <option value="LS">LS / LW</option>
+            <option value="PS">PS / RW</option>
+            <option value="N">N / ST</option>
+          </select>
+          <select id="filterSort" onchange="renderPlayers()" class="bg-gray-900 border border-gray-700 rounded-xl px-2.5 py-2 text-xs">
+            <option value="ovr">Sortuj: OVR</option>
+            <option value="pot">Sortuj: POT</option>
+            <option value="age">Sortuj: Wiek</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-xs text-gray-300 items-center">
+          <div>Min OVR: <span id="ovrVal" class="font-bold text-emerald-400">60</span>
+            <input id="filterOvr" type="range" min="45" max="95" value="60" oninput="ovrVal.textContent=this.value;renderPlayers()" class="w-full accent-emerald-500">
+          </div>
+          <div>Min POT: <span id="potVal" class="font-bold text-cyan-400">65</span>
+            <input id="filterPot" type="range" min="45" max="99" value="65" oninput="potVal.textContent=this.value;renderPlayers()" class="w-full accent-cyan-500">
+          </div>
+        </div>
+        <label class="flex items-center justify-between text-xs pt-1 border-t border-gray-800 cursor-pointer">
+          <span class="flex items-center gap-2 text-gray-300"><i class="fa-solid fa-face-smile text-emerald-400"></i> Tylko Real Face (Skan twarzy)</span>
+          <input id="filterFace" type="checkbox" onchange="renderPlayers()" class="w-4 h-4 accent-emerald-500">
+        </label>
+      </div>
+
+      <div id="playersList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- TAB: SKŁAD I FORMACJE -->
+    <section id="tab-squad" class="tab-section hidden space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-xl font-extrabold flex items-center gap-2"><i class="fa-solid fa-chess-board text-emerald-400"></i> Planer Składu</h2>
+        <select id="formationSelect" onchange="changeFormation(this.value)" class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2 text-xs font-bold text-emerald-400">
+          <option value="4-3-3 Holding">4-3-3 Defensywne</option>
+          <option value="4-3-3 Attack">4-3-3 Ofensywne</option>
+          <option value="4-3-3 Flat">4-3-3 Klasyczne</option>
+          <option value="4-2-3-1 Narrow">4-2-3-1 Wąskie</option>
+          <option value="4-2-3-1 Wide">4-2-3-1 Szerokie</option>
+          <option value="4-4-2 Flat">4-4-2 Klasyczne</option>
+          <option value="4-4-2 Holding">4-4-2 Defensywne</option>
+          <option value="4-1-2-1-2 Narrow">4-1-2-1-2 Wąskie</option>
+          <option value="4-1-2-1-2 Wide">4-1-2-1-2 Szerokie</option>
+          <option value="4-2-2-2">4-2-2-2</option>
+          <option value="4-2-4">4-2-4</option>
+          <option value="4-3-2-1">4-3-2-1</option>
+          <option value="3-5-2">3-5-2</option>
+          <option value="3-4-2-1">3-4-2-1</option>
+          <option value="3-4-3">3-4-3</option>
+          <option value="5-2-1-2">5-2-1-2</option>
+          <option value="5-3-2">5-3-2</option>
+        </select>
+      </div>
+
+      <div id="pitch" class="pitch-bg rounded-2xl w-full h-[460px] shadow-xl overflow-hidden">
+        <div class="pitch-line left-0 right-0 top-1/2 -translate-y-1/2 h-0"></div>
+        <div class="pitch-line left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full"></div>
+        <div class="pitch-line left-1/2 top-0 -translate-x-1/2 w-44 h-16 border-t-0"></div>
+        <div class="pitch-line left-1/2 bottom-0 -translate-x-1/2 w-44 h-16 border-b-0"></div>
+        <div id="pitchPlayers" class="absolute inset-0"></div>
+      </div>
+
+      <!-- Lista życzeń transferowych -->
+      <div class="bg-fccard border border-gray-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-star text-amber-400"></i> Lista życzeń (Shortlist)</h3>
+          <span id="shortlistCount" class="text-xs text-gray-400">0 piłkarzy</span>
+        </div>
+        <div id="shortlistItems" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- TAB: HISTORIA I TROFEA -->
+    <section id="tab-history" class="tab-section hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-extrabold flex items-center gap-2"><i class="fa-solid fa-trophy text-amber-400"></i> Trofea i Historia</h2>
+        <span class="bg-amber-950 border border-amber-700/60 text-amber-400 text-xs font-bold px-3 py-1 rounded-full">
+          Łącznie: <span id="totalTrophies">0</span>
+        </span>
+      </div>
+
+      <div class="bg-fccard border border-gray-800 rounded-2xl p-4 space-y-3">
+        <h3 class="font-bold text-sm">Dodaj trofeum</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="trophyName" type="text" placeholder="np. Liga Mistrzów" class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2 text-xs">
+          <input id="trophySeason" type="text" placeholder="Sezon (np. 2026/27)" class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2 text-xs">
+          <button onclick="addTrophy()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs rounded-xl px-3 py-2">+ Dodaj puchar</button>
+        </div>
+        <div id="trophyList" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2"></div>
+      </div>
+
+      <div class="bg-fccard border border-gray-800 rounded-2xl p-4 space-y-3">
+        <h3 class="font-bold text-sm">Dziennik sezonów</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input id="logSeason" type="text" placeholder="Sezon (np. 2026/27)" class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2 text-xs">
+          <input id="logClub" type="text" placeholder="Klub" class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2 text-xs">
+          <input id="logResult" type="text" placeholder="Wynik (np. 1. miejsce)" class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2 text-xs">
+          <button onclick="addSeasonLog()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl px-3 py-2">+ Zapisz</button>
+        </div>
+        <div id="seasonLogList" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- TAB: NARZĘDZIA -->
+    <section id="tab-tools" class="tab-section hidden space-y-4">
+      <h2 class="text-xl font-extrabold flex items-center gap-2"><i class="fa-solid fa-wrench text-cyan-400"></i> Narzędzia i Dane</h2>
+      <div class="bg-fccard border border-gray-800 rounded-2xl p-4 space-y-3 text-xs text-gray-300">
+        <h3 class="font-bold text-sm text-white">Jak wrzucić pełną bazę 18 000+ piłkarzy?</h3>
+        <p>1. Pobierz plik CSV z bazą graczy FC (np. z <b>Kaggle</b> wyszukując „EA FC players csv”).</p>
+        <p>2. Wejdź w zakładkę <b>Baza</b> i kliknij niebieski przycisk <b>Import CSV</b>.</p>
+        <p>3. Aplikacja automatycznie wykryje kolumny z nazwiskiem, klubem, narodowością, pozycją, OVR, potencjałem i wiekiem.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button onclick="exportData()" class="bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-bold py-3 rounded-xl">
+          <i class="fa-solid fa-download mr-1"></i> Eksportuj całą karierę (JSON)
+        </button>
+        <button onclick="resetData()" class="bg-red-900/60 hover:bg-red-800/80 border border-red-700/60 text-red-200 text-xs font-bold py-3 rounded-xl">
+          <i class="fa-solid fa-trash mr-1"></i> Resetuj dane do domyślnych
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: DODAJ PIŁKARZA -->
+  <div id="addPlayerModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-fccard border border-gray-700 rounded-2xl w-full max-w-md p-4 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-sm">Dodaj własnego piłkarza</h3>
+        <button onclick="closeAddPlayerModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <input id="pName" placeholder="Imię i nazwisko" class="col-span-2 bg-gray-900 border border-gray-700 rounded-xl px-3 py-2">
+        <input id="pClub" placeholder="Klub" class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2">
+        <input id="pNat" placeholder="Narodowość" class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2">
+        <select id="pPos" class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2">
+          <option>N</option><option>LS</option><option>PS</option><option>ŚPO</option>
+          <option>ŚP</option><option>ŚPD</option><option>LO</option><option>PO</option>
+          <option>ŚO</option><option>BR</option>
+        </select>
+        <input id="pAge" type="number" placeholder="Wiek" value="20" class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2">
+        <input id="pOvr" type="number" placeholder="OVR" value="75" class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2">
+        <input id="pPot" type="number" placeholder="POT" value="85" class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2">
+      </div>
+      <label class="flex items-center gap-2 text-xs text-gray-300">
+        <input id="pFace" type="checkbox" checked class="accent-emerald-500"> Ma skan twarzy (Real Face)
+      </label>
+      <button onclick="saveCustomPlayer()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2.5 rounded-xl">Zapisz piłkarza</button>
     </div>
+  </div>
 
-    <!-- TOAST NOTIFICATION -->
-    <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- BOTTOM NAV -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-fcbg/95 backdrop-blur border-t border-gray-800 px-2 py-2">
+    <div class="max-w-md mx-auto grid grid-cols-4 gap-1 text-[11px] font-semibold">
+      <button onclick="switchTab('players')" class="nav-btn text-emerald-400 flex flex-col items-center py-1 rounded-xl" data-tab="players">
+        <i class="fa-solid fa-database text-base mb-0.5"></i> Baza
+      </button>
+      <button onclick="switchTab('squad')" class="nav-btn text-gray-400 flex flex-col items-center py-1 rounded-xl" data-tab="squad">
+        <i class="fa-solid fa-chess-board text-base mb-0.5"></i> Skład
+      </button>
+      <button onclick="switchTab('history')" class="nav-btn text-gray-400 flex flex-col items-center py-1 rounded-xl" data-tab="history">
+        <i class="fa-solid fa-trophy text-base mb-0.5"></i> Trofea
+      </button>
+      <button onclick="switchTab('tools')" class="nav-btn text-gray-400 flex flex-col items-center py-1 rounded-xl" data-tab="tools">
+        <i class="fa-solid fa-wrench text-base mb-0.5"></i> Narzędzia
+      </button>
+    </div>
+  </nav>
 
-    <!-- JAVASCRIPT LOGIC -->
-    <script>
-        // Pre-populated realistic FC 27 Database
-        const DEFAULT_PLAYERS = [
-            { id: 1, name: "Lamine Yamal", club: "FC Barcelona", nationality: "Hiszpania", flag: "🇪🇸", age: 19, pos: "PS", ovr: 86, pot: 95, value: 135.0, wage: "110K €", realFace: true },
-            { id: 2, name: "Kylian Mbappé", club: "Real Madrid", nationality: "Francja", flag: "🇫🇷", age: 27, pos: "N", ovr: 92, pot: 94, value: 175.0, wage: "380K €", realFace: true },
-            { id: 3, name: "Erling Haaland", club: "Manchester City", nationality: "Norwegia", flag: "🇳🇴", age: 26, pos: "N", ovr: 91, pot: 94, value: 165.0, wage: "360K €", realFace: true },
-            { id: 4, name: "Jude Bellingham", club: "Real Madrid", nationality: "Anglia", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", age: 23, pos: "ŚPO", ovr: 90, pot: 94, value: 155.0, wage: "290K €", realFace: true },
-            { id: 5, name: "Vinicius Jr", club: "Real Madrid", nationality: "Brazylia", flag: "🇧🇷", age: 26, pos: "LS", ovr: 90, pot: 93, value: 150.0, wage: "310K €", realFace: true },
-            { id: 6, name: "Pedri", club: "FC Barcelona", nationality: "Hiszpania", flag: "🇪🇸", age: 24, pos: "ŚP", ovr: 88, pot: 92, value: 105.0, wage: "160K €", realFace: true },
-            { id: 7, name: "Gavi", club: "FC Barcelona", nationality: "Hiszpania", flag: "🇪🇸", age: 22, pos: "ŚP", ovr: 84, pot: 90, value: 78.0, wage: "120K €", realFace: true },
-            { id: 8, name: "Pau Cubarsí", club: "FC Barcelona", nationality: "Hiszpania", flag: "🇪🇸", age: 19, pos: "ŚO", ovr: 81, pot: 90, value: 48.0, wage: "55K €", realFace: true },
-            { id: 9, name: "Florian Wirtz", club: "Bayer Leverkusen", nationality: "Niemcy", flag: "🇩🇪", age: 23, pos: "ŚPO", ovr: 89, pot: 93, value: 130.0, wage: "190K €", realFace: true },
-            { id: 10, name: "Jamal Musiala", club: "Bayern Monachium", nationality: "Niemcy", flag: "🇩🇪", age: 23, pos: "ŚPO", ovr: 88, pot: 93, value: 125.0, wage: "210K €", realFace: true },
-            { id: 11, name: "Endrick", club: "Real Madrid", nationality: "Brazylia", flag: "🇧🇷", age: 20, pos: "N", ovr: 80, pot: 91, value: 45.0, wage: "75K €", realFace: true },
-            { id: 12, name: "Robert Lewandowski", club: "FC Barcelona", nationality: "Polska", flag: "🇵🇱", age: 38, pos: "N", ovr: 86, pot: 86, value: 18.0, wage: "240K €", realFace: true },
-            { id: 13, name: "Warren Zaïre-Emery", club: "PSG", nationality: "Francja", flag: "🇫🇷", age: 20, pos: "ŚP", ovr: 83, pot: 90, value: 65.0, wage: "95K €", realFace: true },
-            { id: 14, name: "Bradley Barcola", club: "PSG", nationality: "Francja", flag: "🇫🇷", age: 24, pos: "LS", ovr: 84, pot: 89, value: 68.0, wage: "110K €", realFace: true },
-            { id: 15, name: "Désiré Doué", club: "PSG", nationality: "Francja", flag: "🇫🇷", age: 21, pos: "ŚPO", ovr: 80, pot: 89, value: 42.0, wage: "65K €", realFace: true },
-            { id: 16, name: "Estêvão Willian", club: "Chelsea", nationality: "Brazylia", flag: "🇧🇷", age: 19, pos: "PS", ovr: 79, pot: 91, value: 38.0, wage: "60K €", realFace: false },
-            { id: 17, name: "Xavi Simons", club: "RB Lipsk", nationality: "Holandia", flag: "🇳🇱", age: 23, pos: "ŚPO", ovr: 85, pot: 90, value: 82.0, wage: "130K €", realFace: true },
-            { id: 18, name: "Kobbie Mainoo", club: "Manchester Utd", nationality: "Anglia", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", age: 21, pos: "ŚPD", ovr: 81, pot: 89, value: 49.0, wage: "70K €", realFace: true },
-            { id: 19, name: "Marc-André ter Stegen", club: "FC Barcelona", nationality: "Niemcy", flag: "🇩🇪", age: 34, pos: "BR", ovr: 87, pot: 87, value: 24.0, wage: "180K €", realFace: true },
-            { id: 20, name: "Nico Schlotterbeck", club: "BVB", nationality: "Niemcy", flag: "🇩🇪", age: 27, pos: "ŚO", ovr: 84, pot: 87, value: 50.0, wage: "115K €", realFace: true },
-            { id: 21, name: "Jamie Gittens", club: "BVB", nationality: "Anglia", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", age: 22, pos: "LS", ovr: 80, pot: 88, value: 40.0, wage: "65K €", realFace: true },
-            { id: 22, name: "Alejandro Balde", club: "FC Barcelona", nationality: "Hiszpania", flag: "🇪🇸", age: 23, pos: "LO", ovr: 83, pot: 89, value: 58.0, wage: "90K €", realFace: true },
-            { id: 23, name: "Achraf Hakimi", club: "PSG", nationality: "Maroko", flag: "🇲🇦", age: 28, pos: "PO", ovr: 86, pot: 87, value: 65.0, wage: "190K €", realFace: true },
-            { id: 24, name: "Ilan Kebbal", club: "Paris FC", nationality: "Algieria", flag: "🇩🇿", age: 28, pos: "ŚPO", ovr: 76, pot: 78, value: 9.5, wage: "25K €", realFace: false },
-            { id: 25, name: "Maxime Lopez", club: "Paris FC", nationality: "Francja", flag: "🇫🇷", age: 29, pos: "ŚP", ovr: 78, pot: 79, value: 12.0, wage: "38K €", realFace: true },
-            { id: 26, name: "Piotr Zieliński", club: "Inter Mediolan", nationality: "Polska", flag: "🇵🇱", age: 32, pos: "ŚP", ovr: 82, pot: 82, value: 20.0, wage: "105K €", realFace: true },
-            { id: 27, name: "Nicola Zalewski", club: "AS Roma", nationality: "Polska", flag: "🇵🇱", age: 24, pos: "LO", ovr: 77, pot: 83, value: 16.0, wage: "45K €", realFace: true }
-        ];
-
-        // Formations Coordinates (% top, % left)
-        const FORMATIONS = {
-            "4-3-3": [
-                { slot: 0, pos: "BR", top: 88, left: 50 },
-                { slot: 1, pos: "LO", top: 70, left: 15 },
-                { slot: 2, pos: "ŚO", top: 73, left: 38 },
-                { slot: 3, pos: "ŚO", top: 73, left: 62 },
-                { slot: 4, pos: "PO", top: 70, left: 85 },
-                { slot: 5, pos: "ŚP", top: 47, left: 26 },
-                { slot: 6, pos: "ŚPD", top: 53, left: 50 },
-                { slot: 7, pos: "ŚP", top: 47, left: 74 },
-                { slot: 8, pos: "LS", top: 21, left: 18 },
-                { slot: 9, pos: "N", top: 16, left: 50 },
-                { slot: 10, pos: "PS", top: 21, left: 82 }
-            ],
-            "4-2-3-1": [
-                { slot: 0, pos: "BR", top: 88, left: 50 },
-                { slot: 1, pos: "LO", top: 70, left: 15 },
-                { slot: 2, pos: "ŚO", top: 73, left: 38 },
-                { slot: 3, pos: "ŚO", top: 73, left: 62 },
-                { slot: 4, pos: "PO", top: 70, left: 85 },
-                { slot: 5, pos: "ŚPD", top: 55, left: 35 },
-                { slot: 6, pos: "ŚPD", top: 55, left: 65 },
-                { slot: 7, pos: "LS", top: 34, left: 18 },
-                { slot: 8, pos: "ŚPO", top: 36, left: 50 },
-                { slot: 9, pos: "PS", top: 34, left: 82 },
-                { slot: 10, pos: "N", top: 15, left: 50 }
-            ],
-            "4-4-2": [
-                { slot: 0, pos: "BR", top: 88, left: 50 },
-                { slot: 1, pos: "LO", top: 70, left: 15 },
-                { slot: 2, pos: "ŚO", top: 73, left: 38 },
-                { slot: 3, pos: "ŚO", top: 73, left: 62 },
-                { slot: 4, pos: "PO", top: 70, left: 85 },
-                { slot: 5, pos: "LS", top: 45, left: 15 },
-                { slot: 6, pos: "ŚP", top: 48, left: 38 },
-                { slot: 7, pos: "ŚP", top: 48, left: 62 },
-                { slot: 8, pos: "PS", top: 45, left: 85 },
-                { slot: 9, pos: "N", top: 18, left: 36 },
-                { slot: 10, pos: "N", top: 18, left: 64 }
-            ],
-            "3-5-2": [
-                { slot: 0, pos: "BR", top: 88, left: 50 },
-                { slot: 1, pos: "ŚO", top: 73, left: 26 },
-                { slot: 2, pos: "ŚO", top: 75, left: 50 },
-                { slot: 3, pos: "ŚO", top: 73, left: 74 },
-                { slot: 4, pos: "ŚPD", top: 53, left: 36 },
-                { slot: 5, pos: "ŚPD", top: 53, left: 64 },
-                { slot: 6, pos: "LS", top: 42, left: 12 },
-                { slot: 7, pos: "PS", top: 42, left: 88 },
-                { slot: 8, pos: "ŚPO", top: 36, left: 50 },
-                { slot: 9, pos: "N", top: 16, left: 36 },
-                { slot: 10, pos: "N", top: 16, left: 64 }
-            ]
-        };
-
-        // App State (loaded from localStorage or defaults)
-        let state = JSON.parse(localStorage.getItem('fc27_career_state')) || {
-            players: DEFAULT_PLAYERS,
-            budget: 120.0,
-            wageBudget: "850K €",
-            formation: "4-3-3",
-            squad: {}, // { slotIndex: playerId }
-            shortlist: [], // { playerId, priority, fee }
-            trophies: [
-                { id: 101, season: "2026/27", club: "FC Barcelona", name: "La Liga", note: "Dominacja w lidze, Yamal MVP" }
-            ],
-            seasons: [
-                { id: 201, year: "2026/27", club: "FC Barcelona", pos: "1. miejsce", scorer: "L. Yamal (26 goli)" }
-            ],
-            contracts: [
-                { id: 301, player: "M. Ter Stegen", year: "2027" }
-            ]
-        };
-
-        let activeSlotToAssign = null;
-
-        function saveState() {
-            localStorage.setItem('fc27_career_state', JSON.stringify(state));
-            updateGlobalIndicators();
-        }
-
-        function updateGlobalIndicators() {
-            const bStr = state.budget.toFixed(1) + "M €";
-            document.getElementById('sidebar-budget').innerText = bStr;
-            document.getElementById('mobile-budget').innerText = bStr;
-            document.getElementById('budget-transfer-display').innerText = bStr;
-            document.getElementById('budget-wage-display').innerText = state.wageBudget;
-            document.getElementById('sidebar-shortlist-count').innerText = state.shortlist.length + " graczy";
-        }
-
-        function showToast(msg, color = "fcneon") {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const borderCol = color === "fcneon" ? "border-fcneon/40 text-fcneon" : (color === "fcgold" ? "border-fcgold/40 text-fcgold" : "border-fccyan/40 text-fccyan");
-            toast.className = `toast-anim bg-fccard border ${borderCol} px-4 py-3 rounded-xl shadow-2xl text-xs font-bold flex items-center gap-2 pointer-events-auto`;
-            toast.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>${msg}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => toast.remove(), 3000);
-        }
-
-        // TAB SWITCHING
-        function switchTab(tabName) {
-            ['database', 'squad', 'trophies', 'tools'].forEach(t => {
-                document.getElementById(`tab-${t}`).classList.add('hidden');
-                // Desktop buttons
-                const dBtn = document.getElementById(`nav-desk-${t}`);
-                dBtn.className = "nav-btn-desk w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm text-gray-400 hover:bg-fccardhover hover:text-white transition-all border border-transparent";
-                // Mobile buttons
-                const mBtn = document.getElementById(`nav-mob-${t}`);
-                mBtn.className = "nav-btn-mob flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-gray-400";
-            });
-
-            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-            document.getElementById(`nav-desk-${tabName}`).className = "nav-btn-desk w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition-all bg-fcneon/15 text-fcneon border border-fcneon/30";
-            document.getElementById(`nav-mob-${tabName}`).className = "nav-btn-mob flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-fcneon";
-
-            if (tabName === 'squad') renderSquadPitch();
-            if (tabName === 'trophies') renderTrophies();
-            if (tabName === 'tools') renderContracts();
-        }
-
-        // POPULATE FILTER DROPDOWNS
-        function populateFilters() {
-            const nats = [...new Set(state.players.map(p => p.nationality))].sort();
-            const clubs = [...new Set(state.players.map(p => p.club))].sort();
-
-            const natSelect = document.getElementById('filter-nationality');
-            const clubSelect = document.getElementById('filter-club');
-
-            natSelect.innerHTML = `<option value="">Wszystkie narodowości</option>` + nats.map(n => `<option value="${n}">${n}</option>`).join('');
-            clubSelect.innerHTML = `<option value="">Wszystkie kluby</option>` + clubs.map(c => `<option value="${c}">${c}</option>`).join('');
-        }
-
-        function resetFilters() {
-            document.getElementById('filter-search').value = '';
-            document.getElementById('filter-nationality').value = '';
-            document.getElementById('filter-club').value = '';
-            document.getElementById('filter-position').value = '';
-            document.getElementById('filter-min-ovr').value = 60;
-            document.getElementById('lbl-min-ovr').innerText = '60';
-            document.getElementById('filter-min-pot').value = 70;
-            document.getElementById('lbl-min-pot').innerText = '70';
-            document.getElementById('filter-realface').checked = false;
-            renderDatabase();
-        }
-
-        // RENDER DATABASE
-        function renderDatabase() {
-            const q = document.getElementById('filter-search').value.toLowerCase();
-            const nat = document.getElementById('filter-nationality').value;
-            const club = document.getElementById('filter-club').value;
-            const pos = document.getElementById('filter-position').value;
-            const minOvr = parseInt(document.getElementById('filter-min-ovr').value);
-            const minPot = parseInt(document.getElementById('filter-min-pot').value);
-            const realFaceOnly = document.getElementById('filter-realface').checked;
-
-            const filtered = state.players.filter(p => {
-                if (q && !(p.name.toLowerCase().includes(q) || p.club.toLowerCase().includes(q) || p.nationality.toLowerCase().includes(q))) return false;
-                if (nat && p.nationality !== nat) return false;
-                if (club && p.club !== club) return false;
-                if (pos && p.pos !== pos) return false;
-                if (p.ovr < minOvr) return false;
-                if (p.pot < minPot) return false;
-                if (realFaceOnly && !p.realFace) return false;
-                return true;
-            }).sort((a, b) => b.ovr - a.ovr);
-
-            document.getElementById('db-count').innerText = filtered.length;
-            const grid = document.getElementById('players-grid');
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500"><i class="fa-solid fa-magnifying-glass text-3xl mb-2"></i><p>Brak zawodników spełniających kryteria.</p></div>`;
-                return;
-            }
-
-            grid.innerHTML = filtered.map(p => `
-                <div class="bg-fccard hover:bg-fccardhover border border-fcborder rounded-2xl p-4 transition flex flex-col justify-between gap-3 group">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 rounded-xl bg-gray-900 border border-fcborder flex flex-col items-center justify-center shrink-0">
-                                <span class="text-lg font-black text-fcneon leading-none">${p.ovr}</span>
-                                <span class="text-[10px] font-bold text-gray-400 mt-0.5">${p.pos}</span>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-base text-white leading-tight">${p.name}</h3>
-                                <p class="text-xs text-gray-400 mt-0.5">${p.flag || '🌍'} ${p.nationality} • ${p.club}</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <span class="inline-block bg-fccyan/15 text-fccyan border border-fccyan/30 text-xs font-extrabold px-2 py-0.5 rounded-lg">POT ${p.pot}</span>
-                            <p class="text-[11px] text-gray-400 mt-1">${p.age} lat</p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between text-xs bg-gray-900/60 border border-fcborder/60 rounded-xl px-3 py-2">
-                        <div>
-                            <span class="text-gray-500 block text-[10px]">Wartość</span>
-                            <span class="font-bold text-white">${p.value.toFixed(1)}M €</span>
-                        </div>
-                        <div>
-                            <span class="text-gray-500 block text-[10px]">Tygodniówka</span>
-                            <span class="font-bold text-gray-300">${p.wage || '50K €'}</span>
-                        </div>
-                        <div>
-                            ${p.realFace 
-                                ? `<span class="inline-flex items-center gap-1 text-fcneon bg-fcneon/10 px-2 py-0.5 rounded-md font-semibold text-[11px]"><i class="fa-solid fa-check-circle"></i> Skan twarzy</span>`
-                                : `<span class="inline-flex items-center gap-1 text-gray-400 bg-gray-800 px-2 py-0.5 rounded-md font-semibold text-[11px]"><i class="fa-solid fa-user"></i> Generyczna</span>`
-                            }
-                        </div>
-                    </div>
-
-                    <div class="flex gap-2">
-                        <button onclick="addToShortlist(${p.id})" class="flex-1 bg-gray-800 hover:bg-fcgold/20 hover:text-fcgold hover:border-fcgold/40 border border-fcborder text-gray-200 font-semibold py-2 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-star"></i> + Shortlista
-                        </button>
-                        <button onclick="quickAddToSquad(${p.id})" class="flex-1 bg-fcneon/10 hover:bg-fcneon hover:text-gray-950 border border-fcneon/30 text-fcneon font-bold py-2 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-plus"></i> + Skład
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        // CUSTOM PLAYER MODAL
-        function openAddPlayerModal() {
-            document.getElementById('modal-add-player').classList.remove('hidden');
-        }
-        function closeAddPlayerModal() {
-            document.getElementById('modal-add-player').classList.add('hidden');
-        }
-        function saveCustomPlayer(e) {
-            e.preventDefault();
-            const newP = {
-                id: Date.now(),
-                name: document.getElementById('new-name').value.trim(),
-                club: document.getElementById('new-club').value.trim(),
-                nationality: document.getElementById('new-nat').value.trim(),
-                flag: "🌍",
-                pos: document.getElementById('new-pos').value,
-                ovr: parseInt(document.getElementById('new-ovr').value),
-                pot: parseInt(document.getElementById('new-pot').value),
-                age: parseInt(document.getElementById('new-age').value),
-                value: parseFloat(document.getElementById('new-value').value),
-                wage: "35K €",
-                realFace: document.getElementById('new-realface').checked
-            };
-            state.players.unshift(newP);
-            saveState();
-            populateFilters();
-            renderDatabase();
-            closeAddPlayerModal();
-            e.target.reset();
-            showToast(`Dodano ${newP.name} do bazy!`);
-        }
-
-        // SHORTLIST FUNCTIONS
-        function addToShortlist(playerId) {
-            if (state.shortlist.some(s => s.playerId === playerId)) {
-                showToast("Zawodnik jest już na shortliście!", "fcgold");
-                return;
-            }
-            const p = state.players.find(x => x.id === playerId);
-            state.shortlist.push({ playerId, priority: "Priorytet", fee: p.value });
-            saveState();
-            renderShortlist();
-            showToast(`Dodano ${p.name} do shortlisty!`, "fcgold");
-        }
-
-        function removeFromShortlist(playerId) {
-            state.shortlist = state.shortlist.filter(s => s.playerId !== playerId);
-            saveState();
-            renderShortlist();
-        }
-
-        function renderShortlist() {
-            const container = document.getElementById('shortlist-container');
-            if (state.shortlist.length === 0) {
-                container.innerHTML = `<div class="text-center py-8 text-gray-500 text-xs"><i class="fa-regular fa-star text-2xl mb-2 block"></i>Shortlista jest pusta. Dodaj graczy z Bazy Piłkarzy.</div>`;
-                document.getElementById('shortlist-total-cost').innerText = "Suma: 0.0M €";
-                return;
-            }
-            let total = 0;
-            container.innerHTML = state.shortlist.map(item => {
-                const p = state.players.find(x => x.id === item.playerId);
-                if (!p) return '';
-                total += parseFloat(item.fee);
-                return `
-                    <div class="bg-gray-900 border border-fcborder rounded-xl p-3 flex flex-col gap-2">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2.5">
-                                <span class="bg-fcneon/15 text-fcneon font-black text-xs px-2 py-1 rounded-lg">${p.ovr}</span>
-                                <div>
-                                    <p class="font-bold text-sm text-white leading-tight">${p.name}</p>
-                                    <p class="text-[11px] text-gray-400">${p.pos} • ${p.club} • POT ${p.pot}</p>
-                                </div>
-                            </div>
-                            <button onclick="removeFromShortlist(${p.id})" class="text-gray-500 hover:text-red-400 text-xs"><i class="fa-solid fa-trash"></i></button>
-                        </div>
-                        <div class="flex items-center justify-between pt-2 border-t border-fcborder/60 gap-2">
-                            <span class="text-xs font-bold text-fcgold">Koszt: ${item.fee.toFixed(1)}M €</span>
-                            <button onclick="buyFromShortlist(${p.id}, ${item.fee})" class="bg-fcneon text-gray-950 hover:bg-emerald-400 font-bold text-[11px] px-3 py-1.5 rounded-lg transition">
-                                Kup & przenieś do składu
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-            document.getElementById('shortlist-total-cost').innerText = `Suma: ${total.toFixed(1)}M €`;
-        }
-
-        function buyFromShortlist(playerId, fee) {
-            state.budget = Math.max(0, state.budget - fee);
-            removeFromShortlist(playerId);
-            quickAddToSquad(playerId);
-            saveState();
-            renderSquadPitch();
-            showToast(`Zakupiono zawodnika (-${fee.toFixed(1)}M €) i dodano do składu!`);
-        }
-
-        // SQUAD & PITCH FUNCTIONS
-        function changeFormation(fmt) {
-            state.formation = fmt;
-            saveState();
-            renderSquadPitch();
-        }
-
-        function editBudget() {
-            const val = prompt("Podaj nowy budżet transferowy (w mln €):", state.budget);
-            if (val !== null && !isNaN(parseFloat(val))) {
-                state.budget = parseFloat(val);
-                saveState();
-            }
-        }
-
-        function quickAddToSquad(playerId) {
-            const formSlots = FORMATIONS[state.formation];
-            // Try matching position first
-            const p = state.players.find(x => x.id === playerId);
-            let targetSlot = formSlots.find(s => s.pos === p.pos && !state.squad[s.slot]);
-            if (!targetSlot) targetSlot = formSlots.find(s => !state.squad[s.slot]);
-            if (targetSlot) {
-                state.squad[targetSlot.slot] = playerId;
-                saveState();
-                renderSquadPitch();
-                showToast(`Dodano ${p.name} na pozycję ${targetSlot.pos}!`);
-            } else {
-                showToast("Skład jest pełny! Kliknij pozycję na boisku, aby wymienić.", "fcgold");
-            }
-        }
-
-        function renderSquadPitch() {
-            document.getElementById('formation-select').value = state.formation;
-            const slots = FORMATIONS[state.formation];
-            const container = document.getElementById('pitch-slots');
-
-            let ovrSum = 0;
-            let count = 0;
-
-            container.innerHTML = slots.map(s => {
-                const pid = state.squad[s.slot];
-                const p = pid ? state.players.find(x => x.id === pid) : null;
-                if (p) { ovrSum += p.ovr; count++; }
-                return `
-                    <div onclick="openAssignModal(${s.slot}, '${s.pos}')" style="top: ${s.top}%; left: ${s.left}%;" class="pitch-slot absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer flex flex-col items-center w-20 sm:w-24 select-none">
-                        ${p ? `
-                            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gray-950/90 border-2 border-fcneon flex flex-col items-center justify-center shadow-lg neon-glow">
-                                <span class="text-sm sm:text-base font-black text-fcneon leading-none">${p.ovr}</span>
-                                <span class="text-[9px] font-bold text-gray-300">${s.pos}</span>
-                            </div>
-                            <span class="mt-1 bg-gray-950/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-md truncate max-w-full border border-white/10 shadow">${p.name.split(' ').slice(-1)[0]}</span>
-                        ` : `
-                            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gray-950/60 border-2 border-dashed border-white/40 flex items-center justify-center text-white/70 hover:border-fcneon hover:text-fcneon">
-                                <i class="fa-solid fa-plus text-xs"></i>
-                            </div>
-                            <span class="mt-1 text-[10px] font-bold text-white/80 drop-shadow">${s.pos}</span>
-                        `}
-                    </div>
-                `;
-            }).join('');
-
-            document.getElementById('squad-avg-ovr').innerText = count > 0 ? Math.round(ovrSum / count) : "—";
-            renderShortlist();
-        }
-
-        function openAssignModal(slotIdx, posName) {
-            activeSlotToAssign = slotIdx;
-            document.getElementById('assign-pos-label').innerText = posName;
-            document.getElementById('assign-search').value = '';
-            document.getElementById('modal-assign-slot').classList.remove('hidden');
-            renderAssignList();
-        }
-
-        function renderAssignList() {
-            const q = document.getElementById('assign-search').value.toLowerCase();
-            const list = state.players.filter(p => p.name.toLowerCase().includes(q) || p.pos.toLowerCase().includes(q));
-            document.getElementById('assign-list').innerHTML = list.map(p => `
-                <button onclick="assignPlayerToSlot(${p.id})" class="w-full flex items-center justify-between bg-gray-900 hover:bg-gray-800 border border-fcborder rounded-xl p-2.5 text-left transition">
-                    <div class="flex items-center gap-3">
-                        <span class="bg-fcneon/15 text-fcneon font-black text-xs px-2 py-1 rounded-lg">${p.ovr}</span>
-                        <div>
-                            <p class="font-bold text-sm text-white">${p.name}</p>
-                            <p class="text-[11px] text-gray-400">${p.pos} • ${p.club} • POT ${p.pot}</p>
-                        </div>
-                    </div>
-                    <span class="text-xs text-fcneon font-bold">Wybierz</span>
-                </button>
-            `).join('');
-        }
-
-        function assignPlayerToSlot(playerId) {
-            state.squad[activeSlotToAssign] = playerId;
-            saveState();
-            document.getElementById('modal-assign-slot').classList.add('hidden');
-            renderSquadPitch();
-        }
-
-        // TROPHIES & SEASONS
-        function addTrophy(e) {
-            e.preventDefault();
-            state.trophies.unshift({
-                id: Date.now(),
-                season: document.getElementById('trophy-season').value,
-                club: document.getElementById('trophy-club').value,
-                name: document.getElementById('trophy-name').value,
-                note: document.getElementById('trophy-note').value
-            });
-            saveState();
-            renderTrophies();
-            e.target.reset();
-            showToast("Trofeum dodane do gabloty!", "fcgold");
-        }
-
-        function deleteTrophy(id) {
-            state.trophies = state.trophies.filter(t => t.id !== id);
-            saveState();
-            renderTrophies();
-        }
-
-        function addSeasonLog(e) {
-            e.preventDefault();
-            state.seasons.unshift({
-                id: Date.now(),
-                year: document.getElementById('season-year').value,
-                club: document.getElementById('season-club').value,
-                pos: document.getElementById('season-pos').value,
-                scorer: document.getElementById('season-scorer').value
-            });
-            saveState();
-            renderTrophies();
-            e.target.reset();
-            showToast("Dodano podsumowanie sezonu!", "fccyan");
-        }
-
-        function deleteSeasonLog(id) {
-            state.seasons = state.seasons.filter(s => s.id !== id);
-            saveState();
-            renderTrophies();
-        }
-
-        function renderTrophies() {
-            document.getElementById('total-trophies-count').innerText = state.trophies.length;
-            const cab = document.getElementById('trophy-cabinet');
-            cab.innerHTML = state.trophies.map(t => `
-                <div class="bg-fccard border border-fcgold/30 rounded-2xl p-4 flex items-start justify-between gap-3 relative overflow-hidden">
-                    <div class="flex items-start gap-3">
-                        <div class="w-12 h-12 rounded-xl bg-fcgold/15 text-fcgold flex items-center justify-center text-xl shrink-0">
-                            <i class="fa-solid fa-trophy"></i>
-                        </div>
-                        <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-fcgold">${t.season} • ${t.club}</span>
-                            <h4 class="font-extrabold text-base text-white">${t.name}</h4>
-                            ${t.note ? `<p class="text-xs text-gray-400 mt-1">${t.note}</p>` : ''}
-                        </div>
-                    </div>
-                    <button onclick="deleteTrophy(${t.id})" class="text-gray-600 hover:text-red-400 text-xs"><i class="fa-solid fa-xmark"></i></button>
-                </div>
-            `).join('');
-
-            const tbody = document.getElementById('season-history-body');
-            tbody.innerHTML = state.seasons.map(s => `
-                <tr class="text-gray-200">
-                    <td class="py-3 font-bold text-fccyan">${s.year}</td>
-                    <td class="py-3 font-medium">${s.club}</td>
-                    <td class="py-3"><span class="bg-gray-800 px-2 py-0.5 rounded-md text-xs font-bold">${s.pos}</span></td>
-                    <td class="py-3 text-xs text-gray-300">${s.scorer}</td>
-                    <td class="py-3 text-right"><button onclick="deleteSeasonLog(${s.id})" class="text-gray-500 hover:text-red-400"><i class="fa-solid fa-trash"></i></button></td>
-                </tr>
-            `).join('');
-        }
-
-        // TOOLS: CONTRACTS & CALCULATOR
-        function addContractNote(e) {
-            e.preventDefault();
-            state.contracts.unshift({
-                id: Date.now(),
-                player: document.getElementById('contract-player').value,
-                year: document.getElementById('contract-year').value
-            });
-            saveState();
-            renderContracts();
-            e.target.reset();
-        }
-
-        function deleteContract(id) {
-            state.contracts = state.contracts.filter(c => c.id !== id);
-            saveState();
-            renderContracts();
-        }
-
-        function renderContracts() {
-            const list = document.getElementById('contract-list');
-            list.innerHTML = state.contracts.map(c => `
-                <li class="flex items-center justify-between bg-gray-900 border border-fcborder rounded-xl px-3 py-2 text-sm">
-                    <span><strong class="text-white">${c.player}</strong> — <span class="text-fcneon font-semibold">wygasa ${c.year}</span></span>
-                    <button onclick="deleteContract(${c.id})" class="text-gray-500 hover:text-red-400 text-xs"><i class="fa-solid fa-trash"></i></button>
-                </li>
-            `).join('');
-        }
-
-        function calculateGrowth() {
-            const ovr = parseInt(document.getElementById('calc-ovr').value);
-            const pot = parseInt(document.getElementById('calc-pot').value);
-            const rate = parseFloat(document.getElementById('calc-form').value);
-            const diff = pot - ovr;
-            const res = document.getElementById('calc-result');
-            if (diff <= 0) {
-                res.innerHTML = `<span class="text-fcgold font-bold">Zawodnik osiągnął już swój maksymalny potencjał!</span>`;
-                return;
-            }
-            const seasons = Math.max(1, Math.ceil(diff / rate));
-            res.innerHTML = `Wzrost o <strong class="text-fcneon">+${diff} OVR</strong> zajmie około <strong class="text-fccyan">${seasons} ${seasons === 1 ? 'sezon' : (seasons < 5 ? 'sezony' : 'sezonów')}</strong>.`;
-        }
-
-        // EXPORT & RESET
-        function exportData() {
-            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'fc27_career_backup.json';
-            a.click();
-            showToast("Pobrano kopię zapasową JSON!");
-        }
-
-        function resetAllData() {
-            if (confirm("Czy na pewno chcesz zresetować całą karierę do ustawień domyślnych?")) {
-                localStorage.removeItem('fc27_career_state');
-                location.reload();
-            }
-        }
-
-        // INITIALIZE APP
-        window.onload = () => {
-            populateFilters();
-            updateGlobalIndicators();
-            renderDatabase();
-            renderSquadPitch();
-            renderTrophies();
-            renderContracts();
-        };
-    </script>
-</body>
-</html>
+  <script>
+    const FORMATIONS = {
+      "4-3-3 Holding": [
+        { pos: "BR", x: 50, y: 90 }, { pos: "LO", x: 15, y: 74 }, { pos: "ŚO", x: 38, y: 77 }, { pos: "ŚO", x: 62, y: 77 }, { pos: "PO", x: 85, y: 74 },
+        { pos: "ŚPD", x: 50, y: 58 }, { pos: "ŚP", x: 28, y: 45 }, { pos: "ŚP", x: 72, y: 45 },
+        { pos: "LS", x: 18, y: 24 }, { pos: "N", x: 50, y: 16 }, { pos: "PS", x: 82, y: 24 }
+      ],
+      "4-3-3 Attack": [
+        { pos: "BR", x: 50, y: 90 }, { pos: "LO", x: 15, y: 74 }, { pos: "ŚO", x: 38, y: 77 }, { pos: "ŚO", x: 62, y: 77 }, { pos: "PO", x: 85, y: 74 },
+        { pos: "ŚP", x: 30, y: 55 }, { pos: "ŚP", x: 70, y: 55 }, { pos: "ŚPO", x: 50, y: 38 },
+        { pos: "LS", x: 18, y: 22 }, { pos: "N", x: 50, y: 15 }, { pos: "PS", x: 82, y: 22 }
+      ],
+      "4-3-3 Flat": [
+        { pos: "BR", x: 50, y: 90 }, { pos: "LO", x: 15, y: 74 }, { pos: "ŚO", x: 38, y: 77 }, { pos: "ŚO", x: 62, y: 77 }, { pos: "PO", x: 85, y: 74 },
+        { pos: "ŚP", x: 25, y: 50 }, { pos: "ŚP", x: 50, y: 52 }, { pos: "ŚP", x: 75, y: 50 },
+        { pos: "LS", x: 18, y: 24 }, { pos: "N", x: 50, y: 16 }, { pos: "PS", x: 82, y: 24 }
+      ],
+      "4-2-3-1 Narrow": [
+        { pos: "BR", x: 50, y: 90 }, { pos: "LO", x: 15, y: 74 }, { pos: "ŚO", x: 38, y: 77 }, { pos: "ŚO", x: 62, y: 77 }, { pos: "PO", x: 85, y: 74 },
+        { pos: "ŚPD", x: 35, y: 58 }, { pos: "ŚPD", x: 65, y: 58 },
+        { pos: "ŚPO", x: 24, y: 38 }, { pos: "ŚPO", x: 50, y: 34 }, { pos: "ŚPO", x: 76, y: 38 }, { pos: "N", x: 50, y: 16 }
+      ],
+      "4-2-3-1 Wide": [
+        { pos: "BR", x: 50, y: 90 }, { pos: "LO", x: 15, y: 74 }, { pos: "ŚO", x: 38, y: 77 }, { pos: "ŚO", x: 62, y: 77 }, { pos: "PO", x: 85, y: 74 },
+        { pos: "ŚPD", x: 35, y: 58 }, { pos: "ŚPD", x: 65, y: 58 },
+        { pos: "LS", x: 16, y: 36 }, { pos: "ŚPO", x: 50, y: 36 }, { pos: "PS", x: 84, y: 36 }, { pos: "N", x: 50, y: 16 }
+      ],
+      "4-4-2 Flat": [
+        { pos: "BR", x: 50, y: 90 }, { pos: "LO", x: 15, y: 74 }, { pos: "ŚO", x: 38, y: 77 }, { pos: "ŚO", x: 62, y: 77 }, { pos: "PO", x: 85, y: 74 },
+        { pos: "LS", x: 16, y: 46 }, { pos: "ŚP", x: 38, y: 48 }, { pos: "ŚP", x: 62, y: 48 }, { pos: "PS", x: 84, y: 46 },
+        { pos: "N", x: 36, y: 18 }, { pos: "N", x: 64, y: 18 }
+      ],
+      "4-4-2 Holding": [
+        { pos: "BR", x: 50, y: 90 }, { pos: "LO", x: 15, y: 74 }, { pos: "ŚO", x: 38, y: 77 }, { pos: "ŚO", x: 62, y: 77 }, { pos: "PO", x: 85, y: 74 },
+        { pos: "LS", x: 16, y: 42 }, { pos: "ŚPD", x: 38, y: 54 }, { pos: "ŚPD", x: 62, y: 54 }, { pos: "PS", x: 84, y: 42 },
+        { pos: "N", x: 36, y: 18 }, { pos: "N", x: 64, y: 18 }
+      ],
+      "4-1-2-1-2 Narrow": [
+        { pos: "BR", x: 50, y: 90 }, { pos: "LO", x: 15, y: 74 }, { pos: "ŚO", x: 38, y: 77 }, { pos: "ŚO", x: 62, y: 77 }, { pos: "PO", x: 85, y: 74 },
+        { pos: "ŚPD", x: 50, y: 60 }, { pos: "ŚP", x: 28, y: 46 }, { pos: "ŚP", x: 72, y: 46 }, { pos: "ŚPO", x: 50, y: 34 },
+        { pos: "N", x: 35, y: 16 }, { pos: "N", x: 65, y: 16 }
+      ],
+      "4-1-2-1-2 Wide": [
+        { pos: "BR", x: 50, y: 90 }, { pos: "LO", x: 15, y: 74 }, { pos: "ŚO", x: 38, y: 77 }, { pos: "ŚO", x: 62, y: 77 }, { pos: "PO", x: 85, y: 74 },
+        { pos: "ŚPD", x: 50, y: 60 }, { pos: "LS", x: 16, y: 46 }, { pos: "PS", x: 84, y: 46 }, { pos: "ŚPO", x: 50, y: 35 },
+        { pos: "N", x: 35, y: 16 }, { pos: "N", x: 65, y: 16 }
+      ],
+      "4-2-2-2": [
+        { pos: "BR", x: 50, y: 90 }, { pos: "LO", x: 15, y: 74 }, { pos: "ŚO", x: 38, y: 77 }, { pos: "ŚO", x: 62, y: 77 }, { pos: "PO", x: 85, y: 74 },
+        { pos: "ŚPD", x: 35, y: 58 }, { pos: "ŚPD", x: 65, y: 58 },
+        { pos: "ŚPO", x: 22, y: 38 }, { pos: "ŚPO", x: 78, y: 38 }, { pos: "N", x: 36, y: 16 }, { pos: "N", x: 64, y: 16 }
+      ],
+      "4-2-4": [
+        { pos: "BR", x: 50, y: 90 }, { pos: "LO", x: 15, y: 74 }, { pos: "ŚO", x: 38, y: 77 }, { pos: "ŚO", x: 62, y: 77 }, { pos: "PO", x: 85, y: 74 },
+        { pos: "ŚP", x: 35, y: 52 }, { pos: "ŚP", x: 65, y: 52 },
+        { pos: "LS", x: 14, y: 24 }, { pos: "N", x: 38, y: 16 }, { pos: "N", x: 62, y: 16 }, { pos: "PS", x: 86, y: 24 }
+      ],
+      "4-3-2-1": [
+        { pos: "BR", x: 50, y: 90 }, { pos: "LO", x: 15, y: 74 }, { pos: "ŚO", x: 38, y: 77 }, { pos: "ŚO", x: 62, y: 77 }, { pos: "PO", x: 85, y: 74 },
+        { pos: "Ś
